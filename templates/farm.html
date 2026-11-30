@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunny Side Hatchery</title><link rel="stylesheet" href="/static/farm.css"><script src="/static/farm.js" defer></script></head>
+<body><header><b>☀ Sunny Side Hatchery</b><a id="census" href="http://localhost:8050">Coop Census ↗</a></header>
+<main><section class="field"><div class="sun"></div><div class="coop" aria-hidden="true">🐔</div>
+<div class="sign"><h1>The hatchery</h1><p>Your starter hen earns one coin a second. Every hatch grows the flock.</p>
+<div class="wallet"><strong id="coins">…</strong> coins <span id="rate"></span></div>
+<button id="hatch" disabled>Hatch an egg · {{ price }} coins</button>
+<p id="result" role="status">Opening your farm…</p></div></section>
+<section class="collection"><h2>Your field guide</h2><div class="cards">{% for rarity,breed,odds in breeds %}
+<article><small>{{ rarity }} · {{ odds }}%</small><h3>{{ breed }}</h3><p data-breed="{{ breed }}">0 hatched</p></article>
+{% endfor %}</div></section></main></body></html>
