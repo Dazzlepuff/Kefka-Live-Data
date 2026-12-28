@@ -1,6 +1,14 @@
 # Sunny Side Hatchery
 
-A CSCI 312 Kafka streaming project. Hatch an egg, collect five breeds, and watch live farm statistics across players. A starter hen earns one coin per second. Each new chicken earns another coin per second and each egg costs ten coins.
+What happens when a hatch request is retried or the stream processor restarts? This multiplayer hatchery uses a small game to make duplicate events and delayed processing visible. Flask handles the game, Kafka transports hatch events, Spark Structured Streaming counts them, and Dash plots the observed rarity distribution.
+
+## Try a recovery test
+
+1. Start the services below. Hatch a few eggs and record the dashboard total after it catches up.
+2. Run `docker compose stop spark`. With only one farm active, hatch three more eggs. The game should keep working while the chart stays unchanged.
+3. Run `docker compose start spark` and wait for the next batches. The total should increase by three. Check the event IDs if the counts differ.
+
+The [game](game.py) commits the charge and pending event together. The [stream processor](stream.py) counts distinct hatch IDs within each minute and rarity group. Spark retains historical IDs in memory, so a long-running deployment would need a retention policy.
 
 ## Run locally
 
@@ -21,21 +29,8 @@ The first launch downloads images, Python dependencies, and Spark's matching Kaf
 4. Spark Structured Streaming parses Kafka messages, groups them by UTC minute and rarity, and counts distinct hatch IDs within each group. This avoids counting a resent hatch twice. It saves stream progress in a checkpoint and publishes a JSON snapshot every batch with new data.
 5. Dash reads the snapshot every two seconds. Plotly shows rarity counts, hatches per active minute, and observed odds alongside configured probabilities.
 
-The demo uses one broker and a small in-memory aggregation in Spark. Keeping all historical hatch IDs in Spark state suits a classroom recording and needs a retention strategy for a long-running deployment.
-
-## Five-minute presentation and recording
-
-- 0:00–0:40. Introduce the question: do actual hatches match the advertised odds?
-- 0:40–1:30. Show localStorage player identity and hatch eggs in two browser sessions.
-- 1:30–2:20. Show a raw event in Kafka, pointing out its hatch ID, breed, rarity, and timestamp:
-
-  ```sh
-  docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic egg-hatches --from-beginning --max-messages 1
-  ```
-- 2:20–3:35. Show Spark's grouping in stream.py and the three dashboard plots. Compare the plotted total with your hatch count.
-- 3:35–4:35. Run `docker compose stop spark`, hatch three eggs and show the dashboard holding steady. Run `docker compose start spark` and wait for the count to catch up.
-- 4:35–5:00. Explain why small samples can differ from the configured odds. Submit source, PowerPoint, and the recorded demo to D2L per page 33 of 19.pdf.
+This setup uses a single broker. Restarting the consumer demonstrates catch-up behavior but does not test broker failover.
 
 ## Component check
 
-With Python dependencies from requirements.txt installed, run `python smoke.py` to check the game API, retry handling and dashboard figures. The recording steps above exercise the live Kafka and Spark integration.
+With Python dependencies from requirements.txt installed, run `python smoke.py` to check the game API, retry handling and dashboard figures. The recovery exercise above checks the live Kafka and Spark integration.
